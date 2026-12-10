@@ -12,6 +12,7 @@ import therapyRoutes from "./routes/therapy.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { userConfigMiddleware } from "./storage/configStore.js";
 import { rateLimit } from "./middleware/rateLimit.js";
+import { seedTestUser } from "./db/seedTestUser.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -70,4 +71,7 @@ if (!process.env.JWT_SECRET) {
 
 app.listen(PORT, () => {
   console.log(`DairyGPT running at http://localhost:${PORT}`);
+  // Optional default test user (only when TEST_USER_EMAIL / TEST_USER_PASSWORD are set). Runs in the
+  // background so a slow or failing model never delays startup.
+  seedTestUser().catch((err) => console.error("[seed] failed:", err.message));
 });

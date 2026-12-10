@@ -29,3 +29,9 @@ services:
         value: glm-4.7-flash
       - key: ZAI_API_KEY
         sync: false
+      # Default test user, created automatically on first start with 10 fictional entries.
+      # These credentials are public (this file is on GitHub): fake data only, never real entries.
+      - key: TEST_USER_EMAIL
+        value: test@example.com
+      - key: TEST_USER_PASSWORD
+        value: Diary-Demo-2026

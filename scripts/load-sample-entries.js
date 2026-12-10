@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Loads scripts/sample-entries.json into a running DairyGPT server as a test user.
+// Loads db/sampleEntries.json into a running DairyGPT server as a test user.
 //   node scripts/load-sample-entries.js                     -> asks for email + password, uses http://localhost:3000
 //   node scripts/load-sample-entries.js https://my.site     -> optional: a different server (e.g. your Render URL)
 // Use a throwaway test account, not your real journal.
@@ -7,7 +7,7 @@ import { readFileSync } from "fs";
 import readline from "readline";
 
 const BASE_URL = (process.argv[2] || process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
-const entries = JSON.parse(readFileSync(new URL("./sample-entries.json", import.meta.url), "utf-8"));
+const entries = JSON.parse(readFileSync(new URL("../db/sampleEntries.json", import.meta.url), "utf-8"));
 
 function ask(question, { hidden = false } = {}) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
