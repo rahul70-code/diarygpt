@@ -24,6 +24,19 @@ import { encrypt, decrypt } from "../services/encryption.js";
 
 const router = Router();
 
+// SQLite stores themes as a JSON string; PostgreSQL (JSONB) hands back an already-parsed array.
+// JSON.parse(array) throws, which made GET /api/diary/:id fail (shown as "Entry not found.") on Postgres.
+function parseThemes(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string" || !value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 function toResponse(row) {
   return {
     id: row.id,
@@ -58,7 +71,7 @@ router.get("/:id", async (req, res) => {
       ...toResponse(row),
       analysis: analysis ? {
         mood: analysis.mood,
-        themes: analysis.themes ? JSON.parse(analysis.themes) : [],
+        themes: parseThemes(analysis.themes),
         reflection: analysis.reflection_encrypted ? decrypt(analysis.reflection_encrypted) : null,
         followUpQuestion: analysis.follow_up_question,
       } : null,

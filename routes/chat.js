@@ -159,8 +159,9 @@ router.post("/", async (req, res) => {
     res.write(`data: ${JSON.stringify({ done: true, text: fullText, sessionId: session.id })}\n\n`);
     res.end();
   } catch (err) {
-    console.error(err);
-    res.write(`data: ${JSON.stringify({ error: "Internal Server Error" })}\n\n`);
+    console.error("[chat] model call failed:", err.message);
+    // Generic on purpose: provider errors can echo parts of API keys.
+    res.write(`data: ${JSON.stringify({ error: "The AI model didn't respond. Check your provider and API key in Settings." })}\n\n`);
     res.end();
   }
 });

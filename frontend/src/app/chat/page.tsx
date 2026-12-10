@@ -166,6 +166,14 @@ export default function ChatPage() {
           if (!line.startsWith("data: ")) continue;
           try {
             const data = JSON.parse(line.slice(6));
+            if (data.error) {
+              fullText = `Error: ${data.error}`;
+              setMessages((prev) => {
+                const next = [...prev];
+                if (next[aiMessageIndex]) next[aiMessageIndex].content = fullText;
+                return next;
+              });
+            }
             if (data.delta) {
               fullText += data.delta;
               setMessages((prev) => {

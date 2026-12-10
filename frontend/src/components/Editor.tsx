@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import AskModel from "@/components/AskModel";
 import { 
   ChevronLeft, 
   Trash2, 
@@ -600,6 +601,14 @@ export default function Editor({ id = null }: EditorProps) {
                 Mood tags will appear once changes are saved.
               </div>
             )}
+          </div>
+
+          {/* Section: Ask the model */}
+          <div className="border-t border-diary-border/80 pt-6 flex flex-col gap-3">
+            <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-diary-gray">
+              Ask the Model
+            </h4>
+            <AskModel entryId={isNew ? null : activeId} />
           </div>
 
           {/* Section: Stall Prompt */}
