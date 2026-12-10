@@ -24,11 +24,13 @@ services:
       - key: JINA_API_KEY
         sync: false
       - key: DEFAULT_PROVIDER
-        value: zhipu           # or: qwen, openrouter, deepseek, groq, gemini …
+        value: gemini          # or: zhipu, qwen, openrouter, deepseek, groq …
       - key: DEFAULT_MODEL
-        value: glm-4.7-flash
+        sync: false            # exact model ID from Google AI Studio's model list (Flash); set in the dashboard
+      - key: GEMINI_API_KEY
+        sync: false            # Google AI Studio API key (free tier)
       - key: ZAI_API_KEY
-        sync: false
+        sync: false            # optional: only needed if DEFAULT_PROVIDER=zhipu
       # Default test user, created automatically on first start with 10 fictional entries.
       # These credentials are public (this file is on GitHub): fake data only, never real entries.
       - key: TEST_USER_EMAIL
