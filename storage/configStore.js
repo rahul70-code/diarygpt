@@ -44,17 +44,27 @@ export const PROVIDER_PRIVACY = {
   ...Object.fromEntries(Object.keys(COMPAT_PROVIDERS).map((n) => [n, "cloud"])),
 };
 
+// Guard against a leftover model name from another provider (e.g. "glm-4.7-flash" with
+// provider "gemini"), which Google rejects with a 404.
+const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+function fixModel(cfg) {
+  if (cfg.provider === "gemini" && !/^gemini/i.test(String(cfg.model || ""))) {
+    return { ...cfg, model: GEMINI_FALLBACK_MODEL };
+  }
+  return cfg;
+}
+
 function readFile() {
-  if (!fs.existsSync(CONFIG_PATH)) return { ...DEFAULTS };
-  return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf-8")) };
+  if (!fs.existsSync(CONFIG_PATH)) return fixModel({ ...DEFAULTS });
+  return fixModel({ ...DEFAULTS, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf-8")) });
 }
 
 function rowToConfig(row) {
-  return {
+  return fixModel({
     provider: row.provider ?? DEFAULTS.provider,
     model:    row.model    ?? DEFAULTS.model,
     apiKey:   row.api_key  ? decrypt(row.api_key) : null,
-  };
+  });
 }
 
 // Fallback chain: user row → 'default' singleton row → config file → hardcoded DEFAULTS
@@ -114,7 +124,7 @@ export function getConfig() {
  * Must run after authMiddleware (requires req.user.id).
  */
 export async function userConfigMiddleware(req, _res, next) {
-  const config = await loadUserConfig(req.user.id).catch(() => ({ ...DEFAULTS }));
+  const config = await loadUserConfig(req.user.id).catch(() => fixModel({ ...DEFAULTS }));
   als.run(config, next);
 }
 
