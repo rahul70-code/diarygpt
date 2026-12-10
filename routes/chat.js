@@ -6,7 +6,7 @@ import { ChatSessions } from "../db/models/chatSessions.js";
 import { ChatMessages } from "../db/models/chatMessages.js";
 import { generateEmbedding } from "../services/embedding.js";
 import { streamChat, streamWithSystemPrompt } from "../services/llm.js";
-import { SYSTEM_PROMPT } from "../services/prompts.js";
+import { SYSTEM_PROMPT, ENTRY_SYSTEM_PROMPT } from "../services/prompts.js";
 import { encrypt, decrypt } from "../services/encryption.js";
 
 const router = Router();
@@ -141,11 +141,19 @@ router.post("/", async (req, res) => {
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
 
+  // Entry chat must never fall back to an ungrounded answer
+  if (entryId && !context) {
+    res.write(`data: ${JSON.stringify({ error: "I couldn't load this entry. Save it first, then ask again." })}\n\n`);
+    return res.end();
+  }
+
   try {
     const onDelta = (delta) => res.write(`data: ${JSON.stringify({ delta })}\n\n`);
-    const system = context
-      ? `${SYSTEM_PROMPT}\n\nDiary entry context:\n${context}`
-      : SYSTEM_PROMPT;
+    const system = entryId
+      ? `${ENTRY_SYSTEM_PROMPT}\n\nDiary entry (between the markers):\n<<<ENTRY\n${context}\nENTRY>>>`
+      : context
+        ? `${SYSTEM_PROMPT}\n\nDiary entry context:\n${context}`
+        : SYSTEM_PROMPT;
     const fullText = entryId
       ? await streamWithSystemPrompt(system, history, message, onDelta)
       : await streamChat(history, message, context, onDelta);
