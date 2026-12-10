@@ -1,0 +1,22 @@
+[
+  { "daysAgo": 9, "title": "Slow Sunday", "expectedMood": "calm", "themes": ["family", "rest"],
+    "body": "Woke up late and nobody needed anything from me. Made coffee, read thirty pages of my novel on the balcony, and called Mom for almost an hour. She told me about the neighbour's wedding and I laughed more than I have all week. I want more days that feel this unhurried." },
+  { "daysAgo": 8, "title": "Deadline panic", "expectedMood": "anxious", "themes": ["work", "sleep"],
+    "body": "The demo is on Thursday and the login flow still breaks about one time in five. I stayed until nine and my shoulders are locked solid. Lay awake until two running through everything that could go wrong in front of the whole team. I know it's out of proportion, but my chest doesn't." },
+  { "daysAgo": 7, "title": "The demo went well", "expectedMood": "happy", "themes": ["work", "recognition"],
+    "body": "It worked. First try, no glitches, and my manager said the walkthrough was the clearest she's seen from anyone this year. The team took me out to lunch and I actually enjoyed it instead of replaying what I should have said. All that dread for nothing. Note to self: preparation beats worrying." },
+  { "daysAgo": 6, "title": "Skipped the gym again", "expectedMood": "sad", "themes": ["exercise", "motivation"],
+    "body": "Rain all day and zero energy. I told myself I'd go after dinner and then just sat on the sofa scrolling. That's the third skipped session this week and the guilt is worse than the tiredness. I keep waiting to feel motivated, but maybe motivation only shows up after I start." },
+  { "daysAgo": 5, "title": "Walk by the lake", "expectedMood": "reflective", "themes": ["exercise", "career", "change"],
+    "body": "Took the long way home and walked around the lake at sunset. Started thinking about whether I want to stay in this city another five years. The job is good but I've stopped learning much. Nothing decided, but it felt good to ask the question out loud instead of avoiding it." },
+  { "daysAgo": 4, "title": "Argument with Sam", "expectedMood": "angry", "themes": ["relationships", "home"],
+    "body": "The dishes again. I came home to a full sink and snapped at Sam harder than the situation deserved. We both said things we didn't mean and I went to my room furious. An hour later I knocked and apologised, and we talked about splitting chores properly. Still annoyed with myself for how fast I lost my temper." },
+  { "daysAgo": 3, "title": "Picked up the guitar", "expectedMood": "excited", "themes": ["music", "hobbies"],
+    "body": "Dug the old guitar out of the cupboard and spent two hours relearning chords. My fingertips hurt but I got through the whole intro of a song I loved at college. I forgot to check my phone the entire time. I'm going to practise for twenty minutes every evening this week." },
+  { "daysAgo": 2, "title": "Awake at 3am", "expectedMood": "anxious", "themes": ["money", "sleep"],
+    "body": "Woke at three and couldn't get back to sleep. Rent is going up next month and I added up my savings in my head about forty times. The numbers are fine on paper, but at night they never feel fine. I should make an actual budget in daylight instead of doing maths in the dark." },
+  { "daysAgo": 1, "title": "Sunday reset", "expectedMood": "reflective", "themes": ["planning", "habits"],
+    "body": "Meal prepped for the week, cleaned the flat, and wrote out three goals: finish the course, exercise four times, and save a little more each month. It was oddly calming to put everything on paper. I'm trying not to overpromise like I did last month. Small and consistent, that's the plan." },
+  { "daysAgo": 0, "title": "Good news", "expectedMood": "excited", "themes": ["learning", "travel"],
+    "body": "I got into the evening data course I applied to, and a friend just confirmed she can join me for the mountain trip in March. Two good things in one afternoon. I called Mom straight away and she was thrilled. Feeling lighter than I have in weeks, and curious about what I'll build next." }
+]
