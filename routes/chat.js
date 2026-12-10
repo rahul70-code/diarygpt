@@ -124,8 +124,11 @@ router.post("/", async (req, res) => {
     try {
       const queryVec = await generateEmbedding(message);
       const chunks = await Embeddings.similaritySearch(req.user.id, queryVec, {
-        k: 5,
-        threshold: 0.3,
+        k: 6,
+        // Short or abstract questions ("when was I anxious?") score low against diary prose with
+        // general-purpose embeddings, so 0.3 often kept only one entry. Take the top 6 and let
+        // the model ignore what is irrelevant.
+        threshold: 0.1,
       });
       contextEntryIds = [...new Set(chunks.map((c) => c.entry_id))];
       context = chunks.map((c) => decrypt(c.chunk_text_encrypted)).join("\n\n");
@@ -161,7 +164,8 @@ router.post("/", async (req, res) => {
   } catch (err) {
     console.error("[chat] model call failed:", err.message);
     // Generic on purpose: provider errors can echo parts of API keys.
-    res.write(`data: ${JSON.stringify({ error: "The AI model didn't respond. Check your provider and API key in Settings." })}\n\n`);
+    const msg = err.userMessage || "The AI model didn't respond. Check your provider and API key in Settings.";
+    res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
     res.end();
   }
 });

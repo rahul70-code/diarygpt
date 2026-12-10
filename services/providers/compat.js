@@ -63,7 +63,13 @@ export function createCompatProvider(name) {
         err.status === 401 ? "invalid API key (keys are region-specific)" :
         err.status === 404 ? "model not found — check the model ID in your provider console" :
         err.status === 429 ? "rate limit or free quota exhausted" : err.message;
-      throw new Error(`${spec.label}: ${hint}`);
+      const wrapped = new Error(`${spec.label}: ${hint}`);
+      // Fixed, key-safe text that the chat UI may show to the user
+      wrapped.userMessage =
+        err.status === 429 ? "The model is busy or the free quota is used up. Wait a minute and try again." :
+        err.status === 401 ? "The API key was rejected. Check the key for this provider." :
+        err.status === 404 ? "The model name wasn't found. Check DEFAULT_MODEL / the model in Settings." : undefined;
+      throw wrapped;
     }
   }
 
