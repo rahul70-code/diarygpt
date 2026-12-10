@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { speak } from "@/lib/speech";
 import { useRouter } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import { 
@@ -81,12 +82,8 @@ export default function ChatPage() {
 
   // Text-To-Speech utter synthesis
   const speakText = (text: string) => {
-    if (!ttsEnabled || typeof window === "undefined" || !window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.95;
-    utter.pitch = 1.0;
-    window.speechSynthesis.speak(utter);
+    if (!ttsEnabled) return;
+    speak(text);
   };
 
   // Load past session messages
