@@ -161,6 +161,13 @@ export default function LoginPage() {
           </button>
         </form>
 
+        {/* Honest privacy notice for the hosted version */}
+        <p className="mt-6 text-[11px] leading-relaxed text-diary-gray text-center">
+          Entries are encrypted at rest on the server. To analyse them and answer your questions, the
+          text of your entries is sent to the AI model provider selected in Settings. Prefer full
+          privacy? Run DairyGPT locally with Ollama: nothing then leaves your machine.
+        </p>
+
         {/* Footer Encrypted Notice */}
         <div className="mt-8 border-t border-diary-border/50 pt-4 flex items-center justify-center gap-1.5 text-[10px] font-mono text-diary-gray select-none">
           <ShieldCheck className="w-3.5 h-3.5 text-diary-green" />

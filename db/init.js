@@ -16,12 +16,21 @@ dotenv.config();
 const mode = process.env.STORAGE_MODE || 'local';
 
 if (mode === 'cloud') {
-  console.log('PostgreSQL mode detected.');
-  console.log('Run the following to initialise the schema (requires superuser):');
-  console.log('');
-  console.log('  psql $DATABASE_URL -f db/schema.sql');
-  console.log('');
-  console.log('Ensure the pgvector extension is available on your PostgreSQL instance.');
+  // schema.sql is idempotent (IF NOT EXISTS everywhere), so this is safe on every start.
+  // Needs a role allowed to CREATE EXTENSION vector (the project owner on Neon/Supabase is).
+  const { readFileSync } = await import('fs');
+  const { default: pool } = await import('./connection.js');
+  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf-8');
+  try {
+    await pool.query(schema);
+    console.log('PostgreSQL schema applied (idempotent).');
+  } catch (err) {
+    console.error('Failed to apply PostgreSQL schema:', err.message);
+    console.error('Check DATABASE_URL and that the pgvector extension is available.');
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
 } else {
   // Importing the sqlite adapter triggers getDb() which applies the schema.
   const { query } = await import('./adapters/sqlite.js');

@@ -43,7 +43,7 @@ async function _embedJina(text) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model: "jina-embeddings-v3", input: [text] }),
+    body: JSON.stringify({ model: "jina-embeddings-v3", input: [text], dimensions: 768 }), // must match VECTOR(768) in schema.sql
   });
   if (!res.ok) {
     const body = await res.text().catch(() => res.statusText);

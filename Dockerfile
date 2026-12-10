@@ -54,4 +54,4 @@ ENV NODE_ENV=production
 ENV PORT=3000
 
 # Run Express server
-CMD ["node", "index.js"]
+CMD ["sh", "-c", "node db/init.js && node index.js"]

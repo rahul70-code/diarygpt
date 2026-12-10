@@ -6,6 +6,8 @@ import { MoodLogs } from "../db/models/moodLogs.js";
 import { encrypt, decrypt } from "../services/encryption.js";
 import { streamWithSystemPrompt } from "../services/llm.js";
 import { THERAPIST_SYSTEM_PROMPT } from "../services/prompts.js";
+import { getConfig } from "../storage/configStore.js";
+import { isRestrictedForTherapy } from "../services/providers/registry.js";
 
 const router = Router();
 
@@ -34,7 +36,12 @@ function detectCrisis(message) {
 }
 
 function sseWrite(res, data) {
-  res.write(`data: ${JSON.stringify(data)}\n\n`);
+  if (res.writableEnded || res.destroyed) return; // client went away
+  try {
+    res.write(`data: ${JSON.stringify(data)}\n\n`);
+  } catch (e) {
+    console.warn("[therapy] SSE write failed:", e.message);
+  }
 }
 
 // ─── GET /api/therapy/sessions ────────────────────────────────────────────────
@@ -120,13 +127,21 @@ router.post("/session", async (req, res) => {
     return res.end();
   }
 
+  // Therapy content is the most sensitive data in the app: never send it to China-hosted providers.
+  if (isRestrictedForTherapy(getConfig().provider)) {
+    sseWrite(res, { error: "Therapy sessions are only available with a local provider (Ollama) or a non-China cloud provider. Change it in Settings." });
+    return res.end();
+  }
+
   // ── Normal flow ──────────────────────────────────────────────────────────────
   let session;
   try {
     if (sessionId) {
       session = await TherapySessions.getById(sessionId);
-      if (!session) return res.end(); // silently end SSE
-      if (session.user_id !== req.user.id) return res.end();
+      if (!session || session.user_id !== req.user.id) {
+        sseWrite(res, { error: "Session not found" }); // same answer for missing and not-yours
+        return res.end();
+      }
     } else {
       session = await TherapySessions.create({
         id: uuidv4(),

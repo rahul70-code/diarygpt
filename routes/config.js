@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getConfig, setUserConfig, PROVIDER_MODELS, PROVIDER_PRIVACY } from "../storage/configStore.js";
+import { getConfig, setUserConfig, PROVIDER_MODELS, PROVIDER_PRIVACY, PROVIDER_INFO } from "../storage/configStore.js";
 
 const router = Router();
 
@@ -15,6 +15,7 @@ router.get("/", (_req, res) => {
     },
     available:    PROVIDER_MODELS,
     privacyTiers: PROVIDER_PRIVACY,
+    providerInfo: PROVIDER_INFO,
   });
 });
 

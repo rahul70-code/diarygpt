@@ -4,6 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { getOne } from "../db/helpers.js";
 import { encrypt, decrypt } from "../services/encryption.js";
+import { COMPAT_PROVIDERS } from "../services/providers/registry.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, "../data/config.json");
@@ -12,8 +13,8 @@ const isPg = (process.env.STORAGE_MODE || "local") === "cloud";
 const als  = new AsyncLocalStorage();
 
 const DEFAULTS = {
-  provider: "ollama",
-  model:    "llama3.2",
+  provider: process.env.DEFAULT_PROVIDER || "ollama",
+  model:    process.env.DEFAULT_MODEL    || "llama3.2",
   apiKey:   null,
 };
 
@@ -24,7 +25,14 @@ export const PROVIDER_MODELS = {
   gemini:    ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-pro"],
   groq:      ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
   mistral:   ["mistral-large-latest", "mistral-small-latest", "open-mixtral-8x22b"],
+  // OpenAI-compatible providers (suggested model IDs; any ID is accepted — see registry.js)
+  ...Object.fromEntries(Object.entries(COMPAT_PROVIDERS).map(([n, p]) => [n, p.models])),
 };
+
+/** Extra info for the Settings UI: where the provider's servers are, and whether it is free. */
+export const PROVIDER_INFO = Object.fromEntries(
+  Object.entries(COMPAT_PROVIDERS).map(([n, p]) => [n, { label: p.label, region: p.region, cost: p.cost, note: p.note }])
+);
 
 export const PROVIDER_PRIVACY = {
   ollama:    "local",
@@ -33,6 +41,7 @@ export const PROVIDER_PRIVACY = {
   gemini:    "cloud",
   groq:      "cloud",
   mistral:   "cloud",
+  ...Object.fromEntries(Object.keys(COMPAT_PROVIDERS).map((n) => [n, "cloud"])),
 };
 
 function readFile() {
@@ -113,7 +122,11 @@ function validate(config) {
   if (!PROVIDER_MODELS[config.provider]) {
     throw new Error(`Unknown provider: ${config.provider}`);
   }
-  if (!PROVIDER_MODELS[config.provider].includes(config.model)) {
+  const isCompat = config.provider in COMPAT_PROVIDERS;
+  if (isCompat && !String(config.model || "").trim()) {
+    throw new Error(`Provider "${config.provider}" needs a model ID.`);
+  }
+  if (!isCompat && !PROVIDER_MODELS[config.provider].includes(config.model)) {
     throw new Error(
       `Model "${config.model}" is not valid for provider "${config.provider}". ` +
         `Valid models: ${PROVIDER_MODELS[config.provider].join(", ")}`
@@ -126,6 +139,7 @@ function validate(config) {
       gemini:    process.env.GEMINI_API_KEY,
       groq:      process.env.GROQ_API_KEY,
       mistral:   process.env.MISTRAL_API_KEY,
+      ...Object.fromEntries(Object.entries(COMPAT_PROVIDERS).map(([n, p]) => [n, process.env[p.envKey]])),
     };
     if (!envKeys[config.provider]) {
       throw new Error(
@@ -139,6 +153,11 @@ function validate(config) {
 export async function setUserConfig(userId, updates) {
   const current = await loadUserConfig(userId);
   const next = { ...current, ...updates };
+
+  // A stored key belongs to the provider it was entered for. Never forward it to a different one.
+  if (updates.provider && updates.provider !== current.provider && updates.apiKey === undefined) {
+    next.apiKey = null;
+  }
 
   validate(next);
 

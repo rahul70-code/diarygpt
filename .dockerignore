@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+frontend/out
+.git
+.env
+.env.*
+!.env.example
+data
+.claude
+.codex
+designs
+*.md
+!frontend/README.md

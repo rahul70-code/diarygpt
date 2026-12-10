@@ -6,8 +6,12 @@ import * as openai    from "./providers/openai.js";
 import * as gemini    from "./providers/gemini.js";
 import * as groq      from "./providers/groq.js";
 import * as mistral   from "./providers/mistral.js";
+import { createCompatProvider } from "./providers/compat.js";
+import { COMPAT_PROVIDERS } from "./providers/registry.js";
 
-const PROVIDERS = { ollama, anthropic, openai, gemini, groq, mistral };
+// qwen, zhipu, siliconflow, deepseek, openrouter … are generated from providers/registry.js
+const compat = Object.fromEntries(Object.keys(COMPAT_PROVIDERS).map((n) => [n, createCompatProvider(n)]));
+const PROVIDERS = { ollama, anthropic, openai, gemini, groq, mistral, ...compat };
 
 function provider() {
   const { provider } = getConfig();

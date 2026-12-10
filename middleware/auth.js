@@ -19,7 +19,12 @@ export async function authMiddleware(req, res, next) {
     if (!user) return res.status(401).json({ error: "Invalid or expired token" });
     req.user = payload;
     next();
-  } catch {
-    res.status(401).json({ error: "Invalid or expired token" });
+  } catch (err) {
+    if (["JsonWebTokenError", "TokenExpiredError", "NotBeforeError"].includes(err.name)) {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+    // Anything else (DB down, missing JWT_SECRET…) is a server problem, not a bad token.
+    console.error("[auth] unexpected error:", err);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 }

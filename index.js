@@ -11,25 +11,33 @@ import voiceRoutes from "./routes/voice.js";
 import therapyRoutes from "./routes/therapy.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { userConfigMiddleware } from "./storage/configStore.js";
+import { rateLimit } from "./middleware/rateLimit.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set("trust proxy", 1); // behind Render's proxy: use the real client IP for rate limiting
 app.use(express.json());
+
+// Health check for the host (Render pings this)
+app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use(express.static("frontend/out"));
 app.use(express.static("public"));
 
 // Public routes
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", rateLimit({ windowMs: 15 * 60_000, max: 30, message: "Too many sign-in attempts. Try again in a few minutes." }), authRoutes);
+
+// Limits on the routes that call an LLM or write data
+const llmLimit = rateLimit({ windowMs: 60_000, max: 20 });
 
 // Protected routes — require valid JWT + per-user config context
-app.use("/api/diary",    authMiddleware, userConfigMiddleware, diaryRoutes);
-app.use("/api/chat",     authMiddleware, userConfigMiddleware, chatRoutes);
+app.use("/api/diary",    rateLimit({ windowMs: 60_000, max: 60 }), authMiddleware, userConfigMiddleware, diaryRoutes);
+app.use("/api/chat",     llmLimit, authMiddleware, userConfigMiddleware, chatRoutes);
 app.use("/api/search",   authMiddleware, userConfigMiddleware, searchRoutes);
 app.use("/api/config",   authMiddleware, userConfigMiddleware, configRoutes);
-app.use("/api/insights", authMiddleware, userConfigMiddleware, insightsRoutes);
+app.use("/api/insights", llmLimit, authMiddleware, userConfigMiddleware, insightsRoutes);
 app.use("/api/voice",    authMiddleware, userConfigMiddleware, voiceRoutes);
-app.use("/api/therapy",  authMiddleware, userConfigMiddleware, therapyRoutes);
+app.use("/api/therapy",  llmLimit, authMiddleware, userConfigMiddleware, therapyRoutes);
 
 // Serve index.html for any other client route to support SPA page refreshes
 app.get("*", (req, res, next) => {

@@ -1,0 +1,31 @@
+# Render Blueprint: deploys DairyGPT as a Docker web service on the free plan.
+# Secrets marked `sync: false` are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: dairygpt
+    runtime: docker
+    plan: free
+    region: singapore          # closest free region to India
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_MODE
+        value: cloud           # PostgreSQL + pgvector (Render's free disk is wiped on sleep)
+      - key: DATABASE_URL
+        sync: false            # from your Postgres provider (must support pgvector)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        sync: false            # 64 hex chars. Keep a copy: losing it makes all entries unreadable
+      - key: EMBEDDING_PROVIDER
+        value: jina
+      - key: JINA_API_KEY
+        sync: false
+      - key: DEFAULT_PROVIDER
+        value: zhipu           # or: qwen, openrouter, deepseek, groq, gemini …
+      - key: DEFAULT_MODEL
+        value: glm-4.7-flash
+      - key: ZAI_API_KEY
+        sync: false
