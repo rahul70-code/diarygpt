@@ -9,6 +9,7 @@ import searchRoutes from "./routes/search.js";
 import insightsRoutes from "./routes/insights.js";
 import voiceRoutes from "./routes/voice.js";
 import therapyRoutes from "./routes/therapy.js";
+import profileRoutes from "./routes/profile.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { userConfigMiddleware, getConfig } from "./storage/configStore.js";
 import { rateLimit } from "./middleware/rateLimit.js";
@@ -39,6 +40,7 @@ app.use("/api/config",   authMiddleware, userConfigMiddleware, configRoutes);
 app.use("/api/insights", llmLimit, authMiddleware, userConfigMiddleware, insightsRoutes);
 app.use("/api/voice",    authMiddleware, userConfigMiddleware, voiceRoutes);
 app.use("/api/therapy",  llmLimit, authMiddleware, userConfigMiddleware, therapyRoutes);
+app.use("/api/profile",  llmLimit, authMiddleware, userConfigMiddleware, profileRoutes);
 
 // Serve index.html for any other client route to support SPA page refreshes
 app.get("*", (req, res, next) => {

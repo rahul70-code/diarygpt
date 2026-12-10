@@ -146,3 +146,16 @@ CREATE TABLE IF NOT EXISTS app_config (
   api_key    TEXT,                                     -- optional per-provider override
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ---------------------------------------------------------------------------
+-- user_profiles: one short "about me" summary per user, built from their entries
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_profiles (
+  id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id           UUID        NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  summary_encrypted TEXT,
+  pinned_encrypted  TEXT,
+  covered_hashes    TEXT        NOT NULL DEFAULT '[]',   -- content_hash of entries already folded in
+  auto_update       INTEGER     NOT NULL DEFAULT 1,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

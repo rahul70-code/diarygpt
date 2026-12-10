@@ -5,6 +5,7 @@ import { TherapyMessages } from "../db/models/therapyMessages.js";
 import { MoodLogs } from "../db/models/moodLogs.js";
 import { encrypt, decrypt } from "../services/encryption.js";
 import { streamWithSystemPrompt } from "../services/llm.js";
+import { profileForPrompt } from "../services/profile.js";
 import { THERAPIST_SYSTEM_PROMPT } from "../services/prompts.js";
 import { getConfig } from "../storage/configStore.js";
 import { isRestrictedForTherapy } from "../services/providers/registry.js";
@@ -172,8 +173,9 @@ router.post("/session", async (req, res) => {
   }
 
   try {
+    const profile = await profileForPrompt(req.user.id);
     const fullText = await streamWithSystemPrompt(
-      THERAPIST_SYSTEM_PROMPT,
+      profile ? `${THERAPIST_SYSTEM_PROMPT}\n\n${profile}` : THERAPIST_SYSTEM_PROMPT,
       history,
       message,
       (delta) => sseWrite(res, { delta }),

@@ -21,6 +21,7 @@ async function retryAnalyze(text, attempts) {
 }
 import { generateEmbedding } from "../services/embedding.js";
 import { encrypt, decrypt } from "../services/encryption.js";
+import { scheduleProfileUpdate } from "../services/profile.js";
 
 const router = Router();
 
@@ -125,6 +126,8 @@ router.post("/", async (req, res) => {
       .then(() => console.log("[embed] saved embedding for entry", entry.id))
       .catch((err) => console.error("[embed] FAILED for entry", entry.id, "—", err.message));
 
+    scheduleProfileUpdate(req.user.id);
+
     res.status(201).json(toResponse(entry));
   } catch (err) {
     console.error(err);
@@ -183,6 +186,8 @@ router.patch("/:id", async (req, res) => {
             : Analysis.create({ id: uuidv4(), entry_id: entryId, ...payload });
         })
         .catch((err) => console.error("[analyze] re-analyze failed for entry", entryId, err.message));
+
+      scheduleProfileUpdate(req.user.id);
     }
 
     res.json(toResponse(updated));

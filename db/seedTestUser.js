@@ -17,6 +17,7 @@ import { Embeddings } from "./models/embeddings.js";
 import { analyzeEntry } from "../services/llm.js";
 import { generateEmbedding } from "../services/embedding.js";
 import { encrypt } from "../services/encryption.js";
+import { updateProfile } from "../services/profile.js";
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -95,5 +96,7 @@ export async function seedTestUser() {
     }
     await pause(1000); // stay gentle with free-tier rate limits
   }
+  // 3. "Me" profile from the sample entries (only folds in entries not yet covered)
+  await updateProfile(user.id);
   console.log("[seed] test user ready");
 }

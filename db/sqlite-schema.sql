@@ -138,3 +138,16 @@ CREATE TABLE IF NOT EXISTS app_config (
   api_key    TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- ---------------------------------------------------------------------------
+-- user_profiles: one short "about me" summary per user, built from their entries
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS user_profiles (
+  id                TEXT    PRIMARY KEY,
+  user_id           TEXT    NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  summary_encrypted TEXT,
+  pinned_encrypted  TEXT,
+  covered_hashes    TEXT    NOT NULL DEFAULT '[]',   -- content_hash of entries already folded in
+  auto_update       INTEGER NOT NULL DEFAULT 1,
+  updated_at        TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);

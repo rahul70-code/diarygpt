@@ -8,6 +8,7 @@ import { generateEmbedding } from "../services/embedding.js";
 import { streamChat, streamWithSystemPrompt } from "../services/llm.js";
 import { SYSTEM_PROMPT, ENTRY_SYSTEM_PROMPT } from "../services/prompts.js";
 import { encrypt, decrypt } from "../services/encryption.js";
+import { profileForPrompt } from "../services/profile.js";
 
 const router = Router();
 
@@ -137,6 +138,12 @@ router.post("/", async (req, res) => {
     }
   }
 
+  // "Me" profile: background about the user (names, work, goals). Never replaces the entry text.
+  const profile = await profileForPrompt(req.user.id);
+  if (!entryId && profile) {
+    context = `${profile}\n\nRELEVANT DIARY ENTRIES:\n${context || "(none found for this question)"}`;
+  }
+
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -150,7 +157,7 @@ router.post("/", async (req, res) => {
   try {
     const onDelta = (delta) => res.write(`data: ${JSON.stringify({ delta })}\n\n`);
     const system = entryId
-      ? `${ENTRY_SYSTEM_PROMPT}\n\nDiary entry (between the markers):\n<<<ENTRY\n${context}\nENTRY>>>`
+      ? `${ENTRY_SYSTEM_PROMPT}${profile ? `\n\n${profile}\nUse the background above only for names, context and tone. Facts about what happened must still come from the entry.` : ""}\n\nDiary entry (between the markers):\n<<<ENTRY\n${context}\nENTRY>>>`
       : context
         ? `${SYSTEM_PROMPT}\n\nDiary entry context:\n${context}`
         : SYSTEM_PROMPT;

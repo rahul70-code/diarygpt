@@ -12,6 +12,7 @@ import {
   Library, 
   ShieldCheck, 
   Settings, 
+  UserRound, 
   LogOut 
 } from "lucide-react";
 
@@ -172,6 +173,10 @@ export default function Sidebar() {
         <Link href="/insights" className={activeClass("/insights")}>
           <Sparkles className="w-4.5 h-4.5 shrink-0" />
           <span>Insights</span>
+        </Link>
+        <Link href="/me" className={activeClass("/me")}>
+          <UserRound className="w-4.5 h-4.5 shrink-0" />
+          <span>Me</span>
         </Link>
         <Link href="/companion" className={activeClass("/companion")}>
           <HeartHandshake className="w-4.5 h-4.5 shrink-0" />
